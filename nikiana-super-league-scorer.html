@@ -1,0 +1,1337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Nikiana Super League Scorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1e8; --surface:#fffdf7; --surface2:#ece7d8; --ink:#17251e; --muted:#5c6a60;
+  --line:#d8d2bf; --green:#0b3d2e; --green2:#12573f; --gold:#c9a227; --gold-soft:#f3e5b8;
+  --red:#b3352b; --red-bg:#fbeae8; --ok:#1c7a4d; --ok-bg:#e4f3ea;
+  --shadow:0 2px 10px rgba(20,40,30,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d1512; --surface:#16211b; --surface2:#1e2c23; --ink:#eef2ec; --muted:#a7b5a9;
+    --line:#31443a; --green:#0b3d2e; --green2:#17604a; --gold:#d9b545; --gold-soft:#3a331c;
+    --red:#e07a6e; --red-bg:#3a2320; --ok:#6fce9c; --ok-bg:#1d3329;
+    --shadow:0 2px 12px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Barlow",system-ui,sans-serif;font-size:16px;line-height:1.45}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif;letter-spacing:.02em}
+button,input,select{font:inherit;color:inherit}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.75rem}
+button{cursor:pointer}
+.wrap{max-width:960px;margin:0 auto;padding:0 14px 56px}
+
+/* ---------- League banner ---------- */
+.banner{background:linear-gradient(160deg,#0b3d2e 0%,#0e4a37 55%,#0b3d2e 100%);color:#f5efdc;border-bottom:4px solid var(--gold);text-align:center;padding:26px 16px 22px;position:relative;overflow:hidden}
+.banner::before,.banner::after{content:"";position:absolute;top:0;bottom:0;width:54px;background:repeating-linear-gradient(180deg,transparent 0 14px,rgba(201,162,39,.20) 14px 16px)}
+.banner::before{left:6px}.banner::after{right:6px}
+.crest{width:64px;height:64px;margin:0 auto 8px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(201,162,39,.12)}
+.crest svg{width:36px;height:36px;fill:var(--gold)}
+.banner .league{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(30px,7vw,46px);line-height:1.02;text-transform:uppercase;letter-spacing:.06em;margin:0;color:#fdf8e7}
+.banner .league span{color:var(--gold)}
+.banner .onlyfor{display:inline-block;margin-top:10px;padding:6px 16px;border:1.5px solid var(--gold);border-radius:999px;font-weight:600;font-size:15px;letter-spacing:.04em;background:rgba(0,0,0,.22);color:#f3e5b8}
+.banner .sub{margin:10px auto 0;max-width:520px;color:#cfdccf;font-size:14.5px}
+.savestate{margin-top:10px;font-size:13px;color:#bcd2c0;min-height:18px}
+.savestate b{color:var(--gold-soft)}
+
+/* ---------- Tabs ---------- */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 6px}
+.tabs-inner{display:flex;gap:8px;max-width:960px;margin:0 auto;padding:0 14px}
+.tab{flex:1;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 6px;font-family:"Barlow Condensed",sans-serif;font-weight:600;font-size:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#f5efdc}
+.tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+
+/* ---------- Cards & forms ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin:14px 0}
+.card h2{margin:0 0 4px;font-size:24px;font-weight:700;text-transform:uppercase}
+.card h3{margin:14px 0 6px;font-size:19px;font-weight:600;text-transform:uppercase}
+.hint{color:var(--muted);font-size:14px;margin:0 0 10px}
+label{display:block;font-weight:600;font-size:13.5px;margin:10px 0 4px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+input[type="text"],input[type="number"],input[type="datetime-local"],select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);min-height:2.75rem}
+input[type="color"]{width:56px;height:44px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);padding:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;background:var(--green);color:#f7f2df;min-height:2.75rem}
+.btn:hover{background:var(--green2)}
+.btn.gold{background:var(--gold);color:#231d05}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.danger{background:var(--red);color:#fff}
+.btn.small{padding:7px 12px;min-height:2.25rem;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.empty{border:1.5px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);margin:14px 0;background:var(--surface)}
+
+/* Teams */
+.team-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.swatch{width:44px;height:44px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:17px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);border:2px solid rgba(0,0,0,.15)}
+.team-head .grow{flex:1;min-width:150px}
+.player-row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.player-row .num{width:26px;text-align:right;color:var(--muted);font-weight:600;flex:none}
+.player-row input{flex:1}
+.icon-btn{flex:none;width:44px;height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--surface2);font-size:18px;line-height:1}
+
+/* Fixtures */
+.fixture{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin:10px 0;color:var(--ink)}
+.fixture:hover{border-color:var(--gold)}
+.fixture .vs{flex:1;min-width:0}
+.fixture .vs .names{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:21px;line-height:1.15}
+.fixture .meta{color:var(--muted);font-size:13.5px;margin-top:2px}
+.pill{flex:none;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:5px 10px;border-radius:999px;background:var(--surface2);color:var(--muted)}
+.pill.live{background:var(--red-bg);color:var(--red)}
+.pill.done{background:var(--ok-bg);color:var(--ok)}
+
+/* Match / scoring */
+.scoreboard{background:var(--green);color:#f2eeda;border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.scoreboard .bat{font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#cfe0cf}
+.scoreboard .big{font-family:"Barlow Condensed",sans-serif;font-size:52px;font-weight:700;line-height:1;margin:2px 0}
+.scoreboard .big small{font-size:24px;color:#cfe0cf;font-weight:600}
+.scoreboard .meta{display:flex;gap:16px;flex-wrap:wrap;font-size:14.5px;color:#d8e2d4}
+.scoreboard .meta b{color:var(--gold-soft)}
+.targetbar{margin-top:10px;background:rgba(201,162,39,.18);border:1px solid var(--gold);border-radius:9px;padding:8px 12px;font-weight:600;color:#f3e5b8}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.striker td:first-child::after{content:" *";color:var(--gold);font-weight:700}
+.thisover{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.ballchip{min-width:34px;height:34px;padding:0 7px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.ballchip.w{background:var(--red);color:#fff;border-color:var(--red)}
+.ballchip.four{background:var(--green);color:#fff;border-color:var(--green)}
+.ballchip.six{background:var(--gold);color:#231d05;border-color:var(--gold)}
+.ballchip.extra{background:var(--gold-soft)}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+.pad button{border:1.5px solid var(--line);background:var(--surface);border-radius:12px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;padding:12px 4px;min-height:3.6rem}
+.pad button:active{transform:scale(.97)}
+.pad button.four{border-color:var(--green);color:var(--green)}
+.pad button.six{border-color:var(--gold);color:#8a6d10}
+.pad button.wkt{background:var(--red);border-color:var(--red);color:#fff;font-size:19px}
+.pad button.extra{font-size:16px;background:var(--surface2)}
+.pad button.undo{font-size:16px;color:var(--muted)}
+@media (prefers-color-scheme: dark){ .pad button.six{color:var(--gold)} }
+.coin{width:110px;height:110px;border-radius:50%;margin:14px auto;background:radial-gradient(circle at 35% 30%,#f3e5b8,var(--gold) 60%,#9a7d1c);color:#231d05;display:flex;align-items:center;justify-content:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;border:3px solid #8a6d10;box-shadow:var(--shadow)}
+.coin.flip{animation:flip .9s ease}
+@keyframes flip{0%{transform:rotateY(0)}100%{transform:rotateY(1080deg)}}
+@media (prefers-reduced-motion: reduce){ .coin.flip{animation:none} }
+.picklist{display:grid;gap:8px;margin-top:8px}
+.picklist button{text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:11px 14px;font-weight:600;min-height:2.75rem}
+.picklist button:hover{border-color:var(--gold)}
+.picklist button:disabled{opacity:.4}
+.resultbox{text-align:center;padding:10px 4px}
+.resultbox .winner{font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:700;text-transform:uppercase;line-height:1.1}
+.notice{background:var(--gold-soft);border:1px solid var(--gold);border-radius:10px;padding:10px 14px;font-weight:600;margin:12px 0;color:var(--ink)}
+footer{ text-align:center;color:var(--muted);font-size:13.5px;margin-top:26px}
+.hidden{display:none!important}
+/* Fixture card with actions + direct result */
+.fixture-wrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin:10px 0}
+.fixture-wrap .fixture{box-shadow:none;border:0;margin:0;padding:0;width:100%}
+.fixture-wrap .fixture:hover{border-color:transparent}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.okbox{background:var(--ok-bg);border:1px solid var(--ok);border-radius:10px;padding:10px 14px;font-weight:600;margin:12px 0;color:var(--ink)}
+.warnbox{background:var(--red-bg);border:1.5px solid var(--red);border-radius:10px;padding:12px 14px;margin:12px 0;color:var(--ink)}
+.warnbox b{color:var(--red)}
+.quickadd{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.quickadd input{flex:1;min-width:150px}
+.err-text{color:var(--red);font-weight:700;margin-top:10px;min-height:20px}
+</style>
+</head>
+<body>
+
+<header class="banner">
+  <div class="crest" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7a2 2 0 0 0-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+  </div>
+  <h1 class="league">Nikiana <span>Super League</span></h1>
+  <div><span class="onlyfor">🏏 This app is built only for Nikiana Super League</span></div>
+  <p class="sub">The official scorer for the Nikiana Super League — teams, fixtures, toss and ball-by-ball scoring, all in one place.</p>
+  <div class="savestate" id="saveState" aria-live="polite"></div>
+</header>
+
+<nav class="tabs" aria-label="Main">
+  <div class="tabs-inner">
+    <button class="tab" id="tab-teams" aria-selected="true">Teams</button>
+    <button class="tab" id="tab-schedule" aria-selected="false">Schedule</button>
+    <button class="tab" id="tab-match" aria-selected="false">Match<span class="dot hidden" id="liveDot"></span></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ TEAMS ============ -->
+  <section id="view-teams">
+    <div class="card">
+      <h2>Add a team</h2>
+      <p class="hint">Type a team name and press “+ Add team” to create it. After that, every edit — team name, colour and each player — saves automatically as you type. There is no Save button to press.</p>
+      <div class="row">
+        <div style="flex:2"><label for="newTeamName">Team name</label><input type="text" id="newTeamName" placeholder="e.g. Nikiana Kings" autocomplete="off"></div>
+        <div><label for="newTeamCode">Short code</label><input type="text" id="newTeamCode" maxlength="4" placeholder="NK" autocomplete="off"></div>
+        <div style="flex:0 0 auto"><label for="newTeamColor">Colour</label><input type="color" id="newTeamColor" value="#0b3d2e"></div>
+      </div>
+      <div style="margin-top:14px"><button class="btn gold" id="addTeamBtn">+ Add team</button></div>
+    </div>
+    <div id="teamList"></div>
+    <div class="empty" id="noTeams">No teams yet. Add your first Nikiana Super League team above — then add its players.</div>
+  </section>
+
+  <!-- ============ SCHEDULE ============ -->
+  <section id="view-schedule" class="hidden">
+    <div class="card">
+      <h2>Make a fixture</h2>
+      <p class="hint">The tournament owner sets the schedule here. Tap any fixture to open its match and start scoring.</p>
+      <div class="row">
+        <div><label for="fixA">Team 1</label><select id="fixA"></select></div>
+        <div><label for="fixB">Team 2</label><select id="fixB"></select></div>
+      </div>
+      <div class="row">
+        <div><label for="fixOvers">Overs per side</label><input type="number" id="fixOvers" value="20" min="1" max="50"></div>
+        <div><label for="fixVenue">Ground / venue</label><input type="text" id="fixVenue" placeholder="e.g. Nikiana Ground" autocomplete="off"></div>
+        <div><label for="fixWhen">Date &amp; time</label><input type="datetime-local" id="fixWhen"></div>
+      </div>
+      <div style="margin-top:14px"><button class="btn gold" id="addFixtureBtn">+ Add fixture</button></div>
+      <p class="hint" id="fixWarn" style="color:var(--red);font-weight:600"></p>
+      <div class="okbox hidden" id="fixOk"></div>
+      <p class="hint">Fixture add hone ke baad neeche list mein aa jayega. Us par <b>“Open match / Score”</b> dabayein to toss aur scoring khulegi — ya <b>“Direct result likhein”</b> se bina match khele seedha result save kar dein (kaun jeeta, kaun haara).</p>
+    </div>
+    <div id="fixtureList"></div>
+    <div class="empty" id="noFixtures">No fixtures yet. Add at least two teams first, then create a fixture here.</div>
+  </section>
+
+  <!-- ============ MATCH ============ -->
+  <section id="view-match" class="hidden">
+    <div class="empty" id="noMatch">No match open. Go to <b>Schedule</b> and tap a fixture to start its match.</div>
+    <div id="matchArea" class="hidden">
+
+      <!-- Toss -->
+      <div class="card" id="tossCard">
+        <h2 id="tossTitle">Toss</h2>
+        <p class="hint" id="tossVersus"></p>
+        <h3>Flip the coin in the app</h3>
+        <div class="coin" id="coinFace">TOSS</div>
+        <div style="text-align:center"><button class="btn gold" id="flipBtn">Flip coin</button></div>
+        <p class="hint" id="flipResult" style="text-align:center;font-weight:700;color:var(--ink)"></p>
+        <h3>…or enter the toss result</h3>
+        <div class="row">
+          <div><label for="tossWinner">Toss won by</label><select id="tossWinner"></select></div>
+          <div><label for="tossChoice">They chose to</label>
+            <select id="tossChoice"><option value="bat">Bat first</option><option value="bowl">Bowl first</option></select></div>
+        </div>
+        <div style="margin-top:14px"><button class="btn" id="confirmTossBtn">Confirm toss &amp; pick openers</button></div>
+        <h3>Toss nahi karna? Seedha batting tay karein</h3>
+        <p class="hint">Coin flip zaroori nahi hai. Agar toss pehle hi ho chuka hai ya aap khud tay karna chahte hain ke pehle batting kis ki hai, to neeche wale button se seedha openers par chale jayein.</p>
+        <div class="row">
+          <button class="btn ghost" id="skipTossABtn" type="button"></button>
+          <button class="btn ghost" id="skipTossBBtn" type="button"></button>
+        </div>
+        <h3>Match nahi khelna — direct result?</h3>
+        <p class="hint">Agar match ka result pehle se maloom hai, to Schedule tab mein is fixture ke neeche <b>“Direct result likhein”</b> wala button use karein — wahan toss aur scoring ke baghair seedha winner save ho jata hai.</p>
+      </div>
+
+      <!-- Openers picker -->
+      <div class="card hidden" id="openersCard">
+        <h2>Opening pair &amp; first bowler</h2>
+        <p class="hint" id="openersHint"></p>
+        <div class="warnbox hidden" id="openersWarn"></div>
+        <div class="row">
+          <div><label for="strikerSel">Striker</label><select id="strikerSel"></select></div>
+          <div><label for="nonStrikerSel">Non-striker</label><select id="nonStrikerSel"></select></div>
+          <div><label for="bowlerSel">Opening bowler</label><select id="bowlerSel"></select></div>
+        </div>
+        <div id="quickAddBat" class="hidden">
+          <label id="quickAddBatLabel">Batting team mein player add karein</label>
+          <div class="quickadd"><input type="text" id="quickBatName" placeholder="Player ka naam likhein" autocomplete="off"><button class="btn small" id="quickBatBtn" type="button">+ Player add karein</button></div>
+        </div>
+        <div id="quickAddBowl" class="hidden">
+          <label id="quickAddBowlLabel">Bowling team mein player add karein</label>
+          <div class="quickadd"><input type="text" id="quickBowlName" placeholder="Player ka naam likhein" autocomplete="off"><button class="btn small" id="quickBowlBtn" type="button">+ Player add karein</button></div>
+        </div>
+        <div style="margin-top:14px"><button class="btn gold" id="startInningsBtn">Start innings</button>
+        <button class="btn ghost" id="gotoTeamsBtn" type="button" style="margin-left:8px">Teams tab — poori squad likhein</button></div>
+        <p class="err-text" id="openersErr"></p>
+      </div>
+
+      <!-- Live scoring -->
+      <div id="playArea" class="hidden">
+        <div class="scoreboard">
+          <div class="bat" id="sbBatTeam">—</div>
+          <div class="big"><span id="sbScore">0/0</span> <small id="sbOvers">(0.0 ov)</small></div>
+          <div class="meta">
+            <span>CRR <b id="sbCRR">0.00</b></span>
+            <span id="sbTargetMeta"></span>
+            <span id="sbBatMeta"></span>
+          </div>
+          <div class="targetbar hidden" id="sbTargetBar"></div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0">Batting</h3>
+          <table aria-label="Current batsmen">
+            <thead><tr><th>Batsman</th><th class="n">R</th><th class="n">B</th><th class="n">4s</th><th class="n">6s</th><th class="n">SR</th></tr></thead>
+            <tbody id="curBatBody"></tbody>
+          </table>
+          <h3>Bowling</h3>
+          <table aria-label="Current bowler">
+            <thead><tr><th>Bowler</th><th class="n">O</th><th class="n">R</th><th class="n">W</th><th class="n">Econ</th></tr></thead>
+            <tbody id="curBowlBody"></tbody>
+          </table>
+          <h3>This over</h3>
+          <div class="thisover" id="thisOver"></div>
+
+          <div id="padArea">
+            <div class="pad" role="group" aria-label="Scoring pad">
+              <button data-runs="0">0</button><button data-runs="1">1</button><button data-runs="2">2</button><button data-runs="3">3</button>
+              <button data-runs="4" class="four">4</button><button data-runs="6" class="six">6</button>
+              <button id="wideBtn" class="extra">Wide +1</button><button id="nbBtn" class="extra">No ball +1</button>
+              <button id="byeBtn" class="extra">Bye…</button><button id="lbBtn" class="extra">Leg bye…</button>
+              <button id="wktBtn" class="wkt">WICKET</button><button id="undoBtn" class="undo">↩ Undo</button>
+            </div>
+            <div class="hidden" id="extraRunsBox" style="margin-top:10px">
+              <p class="hint" id="extraRunsLabel" style="font-weight:700;color:var(--ink)"></p>
+              <div class="pad" style="grid-template-columns:repeat(4,1fr)">
+                <button data-extra="1">1</button><button data-extra="2">2</button><button data-extra="3">3</button><button data-extra="4">4</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wicket panel -->
+          <div class="hidden" id="wicketPanel" style="margin-top:14px;border-top:1px solid var(--line);padding-top:6px">
+            <h3>Wicket — how out?</h3>
+            <div class="row">
+              <div><label for="wktType">Dismissal</label>
+                <select id="wktType">
+                  <option value="bowled">Bowled</option><option value="caught">Caught</option>
+                  <option value="lbw">LBW</option><option value="stumped">Stumped</option>
+                  <option value="run out">Run out</option><option value="hit wicket">Hit wicket</option>
+                </select></div>
+              <div><label for="wktWho">Who is out</label>
+                <select id="wktWho"><option value="striker">Striker</option><option value="nonstriker">Non-striker</option></select></div>
+              <div><label for="wktRuns">Runs completed</label>
+                <select id="wktRuns"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn danger" id="confirmWktBtn">Confirm wicket</button>
+              <button class="btn ghost" id="cancelWktBtn">Cancel</button>
+            </div>
+          </div>
+
+          <!-- Picker panel (new batsman / new bowler) -->
+          <div class="hidden" id="pickerPanel" style="margin-top:14px;border-top:1px solid var(--line);padding-top:6px">
+            <h3 id="pickerTitle">Pick</h3>
+            <div class="picklist" id="pickerList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Innings break / result -->
+      <div class="card hidden" id="breakCard">
+        <div class="resultbox">
+          <p class="hint" id="breakKicker" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em"></p>
+          <div class="winner" id="breakTitle"></div>
+          <p id="breakDetail" style="margin:8px 0 0"></p>
+        </div>
+        <div style="text-align:center;margin-top:14px"><button class="btn gold" id="breakBtn"></button></div>
+      </div>
+
+      <!-- Scorecard -->
+      <div class="card hidden" id="scorecardCard">
+        <h2>Scorecard</h2>
+        <div id="scorecardBody"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>Nikiana Super League · Official Scorer</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* ================= Storage module =================
+   Every read/write of app data (teams, players, fixtures, match state)
+   goes through Store — the UI and scoring logic never touch storage
+   directly. Store is backed by the shared Supabase database (source of
+   truth, Realtime-synced to every open copy of the app); localStorage
+   is kept only as an offline cache/fallback behind this same module. */
+var SUPABASE_URL = "https://scdffgdqqnekbojspfii.supabase.co";
+var SUPABASE_KEY = "sb_publishable_tp5rJV6qX5XuYvSDYdk8rg_cExqPJP5";
+var supa = null;
+try { if (window.supabase) supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e){ supa = null; }
+function isTmpId(id){ return typeof id === "string" && id.indexOf("tmp-") === 0; }
+function statusToDb(s){ return s === "live" ? "live" : (s === "done" ? "completed" : "scheduled"); }
+function statusFromDb(s){ return s === "live" ? "live" : (s === "completed" ? "done" : "upcoming"); }
+
+var Store = {
+  KEY: "nikiana-super-league-scorer-v1",
+  /* Offline cache — fallback only. Supabase is the source of truth. */
+  cacheState: function(state){ try { localStorage.setItem(this.KEY, JSON.stringify(state)); } catch(e){} },
+  readCache: function(){ try { var raw = localStorage.getItem(this.KEY); return raw ? JSON.parse(raw) : null; } catch(e){ return null; } },
+
+  loadState: async function(){
+    if (supa){
+      try {
+        var tr = await supa.from("nikiana_teams").select("*").order("created_at", {ascending:true});
+        if (tr.error) throw tr.error;
+        var pr = await supa.from("nikiana_players").select("*").order("created_at", {ascending:true});
+        if (pr.error) throw pr.error;
+        var mr = await supa.from("nikiana_matches").select("*").order("created_at", {ascending:true});
+        if (mr.error) throw mr.error;
+        var teams = (tr.data || []).map(function(r){
+          return { id: r.id, name: r.name || "", code: r.short_code || "", color: r.color || "#0b3d2e", players: [], playerIds: [] };
+        });
+        var byId = {}; teams.forEach(function(t){ byId[t.id] = t; });
+        (pr.data || []).forEach(function(p){ var t = byId[p.team_id]; if (t){ t.players.push(p.name || ""); t.playerIds.push(p.id); } });
+        teams.forEach(function(t){ if (!t.players.length){ t.players = [""]; t.playerIds = [null]; } });
+        var fixtures = (mr.data || []).map(function(m){
+          return { id: m.id, aId: m.team_a, bId: m.team_b, overs: m.overs || 20, venue: m.venue || "",
+                   when: m.starts_at || "", status: statusFromDb(m.status), resultText: m.result || "" };
+        });
+        var match = null, activeFixtureId = null;
+        (mr.data || []).forEach(function(m){ if (m.status === "live" && m.state){ match = m.state; activeFixtureId = m.id; } });
+        if (match && match.phase === "pick") match.phase = "play"; /* picker UI state is local; resume scoring */
+        /* Merge anything saved only in this device's cache (e.g. a team or
+           fixture added before its database write finished) so an added
+           fixture never silently disappears on reload. */
+        var cached = this.readCache();
+        if (cached){
+          var dbTeamIds = {}, dbFixIds = {};
+          teams.forEach(function(t){ dbTeamIds[t.id] = 1; });
+          fixtures.forEach(function(f){ dbFixIds[f.id] = 1; });
+          (cached.teams || []).forEach(function(t){ if (t && t.id && !dbTeamIds[t.id]) teams.push(t); });
+          (cached.fixtures || []).forEach(function(f){ if (f && f.id && !dbFixIds[f.id]) fixtures.push(f); });
+          if (!match && cached.match) match = cached.match;
+          if (!activeFixtureId && cached.activeFixtureId) activeFixtureId = cached.activeFixtureId;
+        }
+        return { teams: teams, fixtures: fixtures, match: match, activeFixtureId: activeFixtureId,
+                 idSeq: (typeof S !== "undefined" && S.idSeq) ? S.idSeq : 1 };
+      } catch(e){ /* offline / unreachable — fall through to the local cache */ }
+    }
+    return this.readCache();
+  },
+
+  createTeam: async function(team){
+    if (!supa) return;
+    try {
+      var r = await supa.from("nikiana_teams").insert({ name: team.name, short_code: team.code, color: team.color }).select().single();
+      if (!r.error && r.data) team.id = r.data.id;
+    } catch(e){}
+  },
+  updateTeam: async function(team){
+    if (!supa || isTmpId(team.id)) return;
+    try { await supa.from("nikiana_teams").update({ name: team.name, short_code: team.code, color: team.color }).eq("id", team.id); } catch(e){}
+  },
+  deleteTeam: async function(id){
+    if (!supa || isTmpId(id)) return;
+    try {
+      await supa.from("nikiana_players").delete().eq("team_id", id);
+      await supa.from("nikiana_teams").delete().eq("id", id);
+    } catch(e){}
+  },
+  upsertPlayer: async function(team, idx){
+    if (!supa || isTmpId(team.id)) return;
+    var name = (team.players[idx] || "").trim();
+    var pid = team.playerIds ? team.playerIds[idx] : null;
+    try {
+      if (!name){
+        if (pid){ await supa.from("nikiana_players").delete().eq("id", pid); team.playerIds[idx] = null; }
+        return;
+      }
+      if (pid){ await supa.from("nikiana_players").update({ name: name }).eq("id", pid); }
+      else {
+        var r = await supa.from("nikiana_players").insert({ team_id: team.id, name: name }).select().single();
+        if (!r.error && r.data && team.playerIds) team.playerIds[idx] = r.data.id;
+      }
+    } catch(e){}
+  },
+  deletePlayer: async function(team, idx){
+    if (!supa) return;
+    var pid = team.playerIds ? team.playerIds[idx] : null;
+    if (!pid) return;
+    try { await supa.from("nikiana_players").delete().eq("id", pid); } catch(e){}
+  },
+  createFixture: async function(f){
+    if (!supa) return;
+    try {
+      var r = await supa.from("nikiana_matches").insert({
+        team_a: f.aId, team_b: f.bId, overs: f.overs, venue: f.venue || null,
+        starts_at: f.when || null, status: "scheduled"
+      }).select().single();
+      if (!r.error && r.data) f.id = r.data.id;
+    } catch(e){}
+  },
+  saveFixtureResult: async function(f){
+    if (!supa || !f || isTmpId(f.id)) return;
+    try {
+      await supa.from("nikiana_matches").update({
+        status: statusToDb(f.status), result: f.resultText || null
+      }).eq("id", f.id);
+    } catch(e){}
+  },
+  saveMatchState: async function(){
+    if (!supa || typeof S === "undefined" || !S.match) return;
+    var f = null;
+    for (var i = 0; i < S.fixtures.length; i++) if (S.fixtures[i].id === S.match.fixtureId) f = S.fixtures[i];
+    if (!f || isTmpId(f.id)) return;
+    try {
+      await supa.from("nikiana_matches").update({
+        state: S.match, status: statusToDb(f.status),
+        result: S.match.resultText || f.resultText || null
+      }).eq("id", f.id);
+    } catch(e){}
+  },
+  subscribe: function(onChange){
+    if (!supa) return;
+    try {
+      var ch = supa.channel("nikiana-live");
+      ["nikiana_teams", "nikiana_players", "nikiana_matches"].forEach(function(tbl){
+        ch.on("postgres_changes", { event: "*", schema: "public", table: tbl }, function(){ onChange(); });
+      });
+      ch.subscribe();
+    } catch(e){}
+  }
+};
+var MAX_PLAYERS = 11; /* a squad is at most 11 players — enforced everywhere */
+
+/* ================= State (auto-saves as you type, no Save button) ================= */
+var S = {
+  teams: [],        // {id, name, code, color, players:[name,...]}
+  fixtures: [],     // {id, aId, bId, overs, venue, when, status, resultText}
+  view: "teams",
+  activeFixtureId: null,
+  match: null,
+  idSeq: 1
+};
+function nid(){ return S.idSeq++; }
+function teamById(id){ for (var i=0;i<S.teams.length;i++) if (S.teams[i].id===id) return S.teams[i]; return null; }
+function fixtureById(id){ for (var i=0;i<S.fixtures.length;i++) if (S.fixtures[i].id===id) return S.fixtures[i]; return null; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+var saveEl = document.getElementById("saveState"), saveTimer = null;
+function snapshotState(){
+  return { teams: S.teams, fixtures: S.fixtures, match: S.match, activeFixtureId: S.activeFixtureId, idSeq: S.idSeq };
+}
+function markSaved(){
+  saveEl.innerHTML = "Saving…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){
+    Store.cacheState(snapshotState());   /* offline cache */
+    Store.saveMatchState();              /* live match state → Supabase */
+    saveEl.innerHTML = "All changes <b>saved automatically</b> ✓";
+  }, 400);
+}
+var teamUpdateTimers = {};
+function queueTeamUpdate(t){
+  clearTimeout(teamUpdateTimers[t.id]);
+  teamUpdateTimers[t.id] = setTimeout(function(){ Store.updateTeam(t); }, 600);
+}
+var playerUpdateTimers = {};
+function queuePlayerUpsert(t, idx){
+  var k = t.id + ":" + idx;
+  clearTimeout(playerUpdateTimers[k]);
+  playerUpdateTimers[k] = setTimeout(function(){ Store.upsertPlayer(t, idx); }, 600);
+}
+
+/* ================= Views / tabs ================= */
+var views = ["teams","schedule","match"];
+function show(view){
+  S.view = view;
+  views.forEach(function(v){
+    document.getElementById("view-"+v).classList.toggle("hidden", v!==view);
+    document.getElementById("tab-"+v).setAttribute("aria-selected", v===view ? "true" : "false");
+  });
+  if (view==="schedule") renderSchedule();
+  if (view==="match") renderMatch();
+  window.scrollTo(0,0);
+}
+views.forEach(function(v){ document.getElementById("tab-"+v).addEventListener("click", function(){ show(v); }); });
+
+/* ================= Teams ================= */
+var teamListEl = document.getElementById("teamList");
+document.getElementById("addTeamBtn").addEventListener("click", function(){
+  var name = document.getElementById("newTeamName").value.trim();
+  if (!name){ document.getElementById("newTeamName").focus(); return; }
+  var code = document.getElementById("newTeamCode").value.trim().toUpperCase() || name.replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase() || "TM";
+  var team = { id: "tmp-" + nid(), name: name, code: code, color: document.getElementById("newTeamColor").value, players: [""], playerIds: [null] };
+  S.teams.push(team);
+  document.getElementById("newTeamName").value = ""; document.getElementById("newTeamCode").value = "";
+  markSaved(); renderTeams();
+  Store.createTeam(team).then(function(){
+    team.players.forEach(function(p, i){ if (p && p.trim()) Store.upsertPlayer(team, i); });
+    markSaved();
+  });
+});
+
+function renderTeams(){
+  document.getElementById("noTeams").classList.toggle("hidden", S.teams.length>0);
+  teamListEl.innerHTML = "";
+  S.teams.forEach(function(t){
+    var card = document.createElement("div"); card.className = "card";
+    var head = document.createElement("div"); head.className = "team-head";
+    head.innerHTML =
+      '<div class="swatch" style="background:'+esc(t.color)+'">'+esc(t.code)+'</div>' +
+      '<div class="grow"><label>Team name</label><input type="text" data-f="name" value="'+esc(t.name)+'" autocomplete="off"></div>' +
+      '<div style="width:84px"><label>Code</label><input type="text" data-f="code" maxlength="4" value="'+esc(t.code)+'" autocomplete="off"></div>' +
+      '<div><label>Colour</label><input type="color" data-f="color" value="'+esc(t.color)+'"></div>' +
+      '<div><label>&nbsp;</label><button class="btn danger small" data-act="delTeam">Delete team</button></div>';
+    card.appendChild(head);
+    head.querySelectorAll("input").forEach(function(inp){
+      inp.addEventListener("input", function(){
+        t[inp.getAttribute("data-f")] = inp.value;
+        if (inp.getAttribute("data-f")==="code" || inp.getAttribute("data-f")==="color"){
+          head.querySelector(".swatch").style.background = t.color;
+          head.querySelector(".swatch").textContent = t.code;
+        }
+        markSaved(); queueTeamUpdate(t);
+      });
+    });
+    head.querySelector('[data-act="delTeam"]').addEventListener("click", function(){
+      Store.deleteTeam(t.id);
+      S.teams = S.teams.filter(function(x){ return x.id!==t.id; });
+      markSaved(); renderTeams();
+    });
+
+    var h = document.createElement("h3"); h.textContent = "Players (" + t.players.filter(function(p){return p.trim();}).length + ")"; card.appendChild(h);
+    t.players.forEach(function(p, idx){
+      var row = document.createElement("div"); row.className = "player-row";
+      row.innerHTML = '<span class="num">'+(idx+1)+'.</span>';
+      var inp = document.createElement("input"); inp.type="text"; inp.value=p; inp.placeholder="Player name"; inp.setAttribute("autocomplete","off");
+      inp.addEventListener("input", function(){ t.players[idx] = inp.value; h.textContent = "Players (" + t.players.filter(function(q){return q.trim();}).length + ")"; markSaved(); queuePlayerUpsert(t, idx); });
+      inp.addEventListener("keydown", function(e){ if (e.key==="Enter"){ e.preventDefault(); if (t.players.length < MAX_PLAYERS){ t.players.push(""); if (t.playerIds) t.playerIds.push(null); markSaved(); renderTeams(); } } });
+      var del = document.createElement("button"); del.className="icon-btn"; del.textContent="×"; del.setAttribute("aria-label","Remove player");
+      del.addEventListener("click", function(){
+        Store.deletePlayer(t, idx);
+        t.players.splice(idx,1); if (t.playerIds) t.playerIds.splice(idx,1);
+        if(!t.players.length){ t.players=[""]; t.playerIds=[null]; }
+        markSaved(); renderTeams();
+      });
+      row.appendChild(inp); row.appendChild(del); card.appendChild(row);
+    });
+    var btnWrap = document.createElement("div"); btnWrap.style.marginTop="10px";
+    if (t.players.length >= MAX_PLAYERS){
+      var done = document.createElement("div"); done.className="notice"; done.style.margin="0";
+      done.textContent = "✓ Squad complete — 11 players. This team is full.";
+      btnWrap.appendChild(done);
+      var nextBtn = document.createElement("button"); nextBtn.className="btn gold small"; nextBtn.style.marginTop="10px";
+      nextBtn.textContent = "Team complete — Add next team →";
+      nextBtn.addEventListener("click", function(){
+        var el = document.getElementById("newTeamName");
+        el.scrollIntoView({behavior:"smooth", block:"center"}); el.focus();
+      });
+      btnWrap.appendChild(nextBtn);
+    } else {
+      var addBtn = document.createElement("button"); addBtn.className="btn ghost small"; addBtn.textContent="+ Add player";
+      addBtn.addEventListener("click", function(){
+        if (t.players.length >= MAX_PLAYERS) return;
+        t.players.push(""); if (t.playerIds) t.playerIds.push(null);
+        markSaved(); renderTeams();
+      });
+      btnWrap.appendChild(addBtn);
+      var capHint = document.createElement("span"); capHint.className="hint"; capHint.style.marginLeft="10px";
+      capHint.textContent = t.players.length + " / " + MAX_PLAYERS + " players";
+      btnWrap.appendChild(capHint);
+    }
+    card.appendChild(btnWrap);
+    teamListEl.appendChild(card);
+  });
+}
+
+/* ================= Schedule ================= */
+function teamOptions(sel, keepVal){
+  var cur = keepVal!=null ? keepVal : sel.value;
+  sel.innerHTML = "";
+  S.teams.forEach(function(t){ var o=document.createElement("option"); o.value=t.id; o.textContent=t.name; sel.appendChild(o); });
+  if (cur) sel.value = cur;
+}
+function renderSchedule(){
+  var fixA = document.getElementById("fixA"), fixB = document.getElementById("fixB");
+  var prevA = fixA.value, prevB = fixB.value;
+  teamOptions(fixA, prevA || null);
+  teamOptions(fixB, prevB || null);
+  if (!prevB && S.teams.length>1 && fixB.value === fixA.value) fixB.selectedIndex = 1;
+  var list = document.getElementById("fixtureList"); list.innerHTML = "";
+  document.getElementById("noFixtures").classList.toggle("hidden", S.fixtures.length>0);
+  S.fixtures.forEach(function(f){
+    var a = teamById(f.aId), b = teamById(f.bId);
+    var wrap = document.createElement("div"); wrap.className = "fixture-wrap";
+    var whenTxt = f.when ? new Date(f.when).toLocaleString([], {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}) : "";
+    var pillCls = f.status==="live" ? "pill live" : (f.status==="done" ? "pill done" : "pill");
+    var pillTxt = f.status==="live" ? "Live" : (f.status==="done" ? "Result" : "Upcoming");
+    var aName = a ? a.name : "(team deleted)", bName = b ? b.name : "(team deleted)";
+    var head = document.createElement("div"); head.className = "fixture";
+    head.innerHTML =
+      (a ? '<div class="swatch" style="background:'+esc(a.color)+'">'+esc(a.code)+'</div>' : '') +
+      '<div class="vs"><div class="names">'+esc(aName)+' vs '+esc(bName)+'</div>' +
+      '<div class="meta">'+f.overs+' overs'+(f.venue?' · '+esc(f.venue):"")+(whenTxt?' · '+esc(whenTxt):"")+(f.resultText?'<br><b>'+esc(f.resultText)+'</b>':"")+'</div></div>' +
+      (b ? '<div class="swatch" style="background:'+esc(b.color)+'">'+esc(b.code)+'</div>' : '') +
+      '<span class="'+pillCls+'">'+pillTxt+'</span>';
+    wrap.appendChild(head);
+
+    var actions = document.createElement("div"); actions.className = "action-row";
+    var openBtn = document.createElement("button"); openBtn.className = "btn small";
+    openBtn.textContent = f.status === "done" ? "Scorecard dekhein" : "Open match / Score →";
+    openBtn.addEventListener("click", function(){ openMatch(f.id); });
+    actions.appendChild(openBtn);
+    var resultBtn = document.createElement("button"); resultBtn.className = "btn gold small";
+    resultBtn.textContent = "Direct result likhein (bina toss/scoring)";
+    actions.appendChild(resultBtn);
+    var delBtn = document.createElement("button"); delBtn.className = "btn ghost small";
+    delBtn.textContent = "Delete fixture";
+    delBtn.addEventListener("click", function(){
+      S.fixtures = S.fixtures.filter(function(x){ return x.id !== f.id; });
+      if (S.match && S.match.fixtureId === f.id){ S.match = null; S.activeFixtureId = null; document.getElementById("liveDot").classList.add("hidden"); }
+      markSaved(); renderSchedule();
+    });
+    actions.appendChild(delBtn);
+    wrap.appendChild(actions);
+
+    /* Direct result form — winner apni marzi se, toss/scoring ke baghair */
+    var form = document.createElement("div"); form.className = "hidden";
+    form.style.marginTop = "10px";
+    form.innerHTML =
+      '<label>Kaun jeeta?</label>' +
+      '<select data-r="winner"><option value="a">' + esc(aName) + ' jeeti</option><option value="b">' + esc(bName) + ' jeeti</option><option value="tie">Match tie / barabar</option><option value="nr">No result / match nahi hua</option></select>' +
+      '<label>Result ki tafseel (optional)</label>' +
+      '<input type="text" data-r="note" placeholder="e.g. 5 wickets se jeeti, ya 20 runs se" autocomplete="off">' +
+      '<div class="action-row" style="border-top:0;padding-top:4px"><button class="btn small" data-r="save" type="button">Result save karein</button>' +
+      '<button class="btn ghost small" data-r="cancel" type="button">Cancel</button></div>' +
+      '<p class="err-text" data-r="err"></p>';
+    resultBtn.addEventListener("click", function(){ form.classList.toggle("hidden"); });
+    form.querySelector('[data-r="cancel"]').addEventListener("click", function(){ form.classList.add("hidden"); });
+    form.querySelector('[data-r="save"]').addEventListener("click", function(){
+      var w = form.querySelector('[data-r="winner"]').value;
+      var note = form.querySelector('[data-r="note"]').value.trim();
+      var txt;
+      if (w === "a") txt = aName + " won" + (note ? " — " + note : "");
+      else if (w === "b") txt = bName + " won" + (note ? " — " + note : "");
+      else if (w === "tie") txt = "Match tied" + (note ? " — " + note : "");
+      else txt = "No result" + (note ? " — " + note : "");
+      f.status = "done"; f.resultText = txt;
+      if (S.match && S.match.fixtureId === f.id){ S.match = null; S.activeFixtureId = null; document.getElementById("liveDot").classList.add("hidden"); }
+      Store.saveFixtureResult(f);
+      markSaved(); renderSchedule();
+    });
+    wrap.appendChild(form);
+    list.appendChild(wrap);
+  });
+}
+document.getElementById("addFixtureBtn").addEventListener("click", function(){
+  var warn = document.getElementById("fixWarn");
+  var ok = document.getElementById("fixOk");
+  ok.classList.add("hidden");
+  if (S.teams.length < 2){ warn.textContent = "Pehle Teams tab mein kam az kam 2 teams add karein — phir fixture bane ga."; show("teams"); return; }
+  /* Rebuild the selects from the current team list so a just-added team is never missing */
+  renderSchedule();
+  var aId = document.getElementById("fixA").value, bId = document.getElementById("fixB").value;
+  if (!aId || !bId){ warn.textContent = "Team 1 aur Team 2 dono select karein."; return; }
+  if (aId === bId){ warn.textContent = "Do alag teams select karein — ek hi team apne saath nahi khel sakti."; return; }
+  warn.textContent = "";
+  var fx = { id: "tmp-" + nid(), aId: aId, bId: bId,
+    overs: Math.max(1, +document.getElementById("fixOvers").value || 20),
+    venue: document.getElementById("fixVenue").value.trim(),
+    when: document.getElementById("fixWhen").value, status: "upcoming", resultText: "" };
+  S.fixtures.push(fx);
+  markSaved(); renderSchedule();
+  var a = teamById(aId), b = teamById(bId);
+  ok.textContent = "✓ Fixture add ho gaya: " + (a ? a.name : "") + " vs " + (b ? b.name : "") + " — neeche list mein hai. “Open match / Score” dabayein ya direct result likhein.";
+  ok.classList.remove("hidden");
+  ok.scrollIntoView({behavior:"smooth", block:"center"});
+  Store.createFixture(fx).then(function(){ markSaved(); });
+});
+
+/* ================= Match engine ================= */
+function playersOf(team){ return team.players.map(function(p){return p.trim();}).filter(Boolean); }
+function oversStr(balls){ return Math.floor(balls/6) + "." + (balls%6); }
+
+function openMatch(fixtureId){
+  S.activeFixtureId = fixtureId;
+  var f = fixtureById(fixtureId);
+  if (!S.match || S.match.fixtureId !== fixtureId){
+    S.match = {
+      fixtureId: fixtureId, phase: "toss",
+      tossWinnerId: null, batFirstId: null,
+      inningsNum: 1, innings: [],   // completed innings summaries
+      cur: null,                    // current innings state
+      target: null, resultText: ""
+    };
+    if (f.status === "upcoming") f.status = "live";
+  }
+  Store.saveMatchState();
+  document.getElementById("liveDot").classList.remove("hidden");
+  show("match");
+}
+
+function newInnings(batId, bowlId){
+  var batTeam = teamById(batId);
+  var batCard = {}, bowlCard = {};
+  playersOf(batTeam).forEach(function(n){ batCard[n] = {r:0,b:0,fours:0,sixes:0,out:false,how:""}; });
+  return {
+    batId: batId, bowlId: bowlId, runs: 0, wkts: 0, legalBalls: 0,
+    striker: null, nonStriker: null, bowler: null, lastBowler: null,
+    batCard: batCard, bowlCard: bowlCard,
+    thisOver: [], snapshots: [], started: false
+  };
+}
+function bowlEntry(cur, name){
+  if (!cur.bowlCard[name]) cur.bowlCard[name] = {balls:0, runs:0, wkts:0};
+  return cur.bowlCard[name];
+}
+function snapshot(cur){
+  cur.snapshots.push(JSON.stringify({
+    runs:cur.runs, wkts:cur.wkts, legalBalls:cur.legalBalls,
+    striker:cur.striker, nonStriker:cur.nonStriker, bowler:cur.bowler, lastBowler:cur.lastBowler,
+    batCard:cur.batCard, bowlCard:cur.bowlCard, thisOver:cur.thisOver
+  }));
+  if (cur.snapshots.length > 300) cur.snapshots.shift();
+}
+function restore(cur){
+  var s = cur.snapshots.pop(); if (!s) return false;
+  var d = JSON.parse(s);
+  cur.runs=d.runs; cur.wkts=d.wkts; cur.legalBalls=d.legalBalls;
+  cur.striker=d.striker; cur.nonStriker=d.nonStriker; cur.bowler=d.bowler; cur.lastBowler=d.lastBowler;
+  cur.batCard=d.batCard; cur.bowlCard=d.bowlCard; cur.thisOver=d.thisOver;
+  return true;
+}
+function swapStrike(cur){ var t = cur.striker; cur.striker = cur.nonStriker; cur.nonStriker = t; }
+
+function inningsOver(cur, fixture){
+  return cur.wkts >= 10 || cur.legalBalls >= fixture.overs * 6;
+}
+function matchTargetReached(cur){
+  return S.match.target != null && cur.runs >= S.match.target;
+}
+
+/* After every delivery: check innings / match end, over change, etc. */
+function afterBall(){
+  var M = S.match, f = fixtureById(M.fixtureId), cur = M.cur;
+  hideExtra(); hideWicket();
+  markSaved(); /* every ball scored is written through Store → Supabase */
+  if (matchTargetReached(cur) || inningsOver(cur, f)){
+    finishInnings(); renderMatch(); return;
+  }
+  if (cur.legalBalls % 6 === 0 && cur.legalBalls > 0 && cur.thisOver.length){
+    // over complete
+    cur.thisOver = [];
+    showPicker("bowler");
+  }
+  renderMatch();
+}
+function finishInnings(){
+  var M = S.match, f = fixtureById(M.fixtureId), cur = M.cur;
+  M.innings.push({ batId: cur.batId, bowlId: cur.bowlId, runs: cur.runs, wkts: cur.wkts,
+    legalBalls: cur.legalBalls, batCard: cur.batCard, bowlCard: cur.bowlCard,
+    notOut: [cur.striker, cur.nonStriker] });
+  if (M.inningsNum === 1){
+    M.target = cur.runs + 1;
+    M.phase = "break";
+  } else {
+    M.phase = "done";
+    var first = M.innings[0], second = M.innings[1];
+    var t1 = teamById(first.batId), t2 = teamById(second.batId);
+    if (second.runs > first.runs){
+      var wk = 10 - second.wkts, ballsLeft = f.overs*6 - second.legalBalls;
+      M.resultText = t2.name + " won by " + wk + (wk===1?" wicket":" wickets") + " (" + ballsLeft + (ballsLeft===1?" ball":" balls") + " left)";
+    } else if (first.runs > second.runs){
+      var rn = first.runs - second.runs;
+      M.resultText = t1.name + " won by " + rn + (rn===1?" run":" runs");
+    } else {
+      M.resultText = "Match tied";
+    }
+    f.status = "done"; f.resultText = M.resultText;
+    document.getElementById("liveDot").classList.add("hidden");
+  }
+  markSaved();
+}
+
+/* ---- Deliveries ---- */
+function ballBat(runs){
+  var cur = S.match.cur; if (!cur || S.match.phase!=="play") return;
+  snapshot(cur);
+  var bat = cur.batCard[cur.striker], bw = bowlEntry(cur, cur.bowler);
+  cur.runs += runs; bat.r += runs; bat.b += 1;
+  if (runs===4) bat.fours++; if (runs===6) bat.sixes++;
+  bw.balls++; bw.runs += runs;
+  cur.legalBalls++;
+  cur.thisOver.push({label: String(runs), cls: runs===4?"four":(runs===6?"six":"")});
+  if (runs % 2 === 1) swapStrike(cur);
+  if (cur.legalBalls % 6 === 0) { cur.lastBowler = cur.bowler; swapStrike(cur); }
+  afterBall();
+}
+function ballWide(){
+  var cur = S.match.cur; if (!cur || S.match.phase!=="play") return;
+  snapshot(cur);
+  var bw = bowlEntry(cur, cur.bowler);
+  cur.runs += 1; bw.runs += 1;
+  cur.thisOver.push({label:"Wd", cls:"extra"});
+  afterBall();
+}
+function ballNoBall(){
+  var cur = S.match.cur; if (!cur || S.match.phase!=="play") return;
+  snapshot(cur);
+  var bat = cur.batCard[cur.striker], bw = bowlEntry(cur, cur.bowler);
+  cur.runs += 1; bw.runs += 1; bat.b += 1;
+  cur.thisOver.push({label:"Nb", cls:"extra"});
+  afterBall();
+}
+function ballExtra(kind, runs){ // bye / leg bye
+  var cur = S.match.cur; if (!cur || S.match.phase!=="play") return;
+  snapshot(cur);
+  var bat = cur.batCard[cur.striker], bw = bowlEntry(cur, cur.bowler);
+  cur.runs += runs; bat.b += 1; bw.balls++;
+  cur.legalBalls++;
+  cur.thisOver.push({label:(kind==="bye"?"B":"Lb")+runs, cls:"extra"});
+  if (runs % 2 === 1) swapStrike(cur);
+  if (cur.legalBalls % 6 === 0) { cur.lastBowler = cur.bowler; swapStrike(cur); }
+  afterBall();
+}
+function ballWicket(type, whoOut, runsCompleted){
+  var cur = S.match.cur; if (!cur || S.match.phase!=="play") return;
+  snapshot(cur);
+  var bw = bowlEntry(cur, cur.bowler);
+  var outName = whoOut==="striker" ? cur.striker : cur.nonStriker;
+  var outBat = cur.batCard[outName];
+  cur.runs += runsCompleted;
+  if (type !== "run out"){
+    outBat.b += 1;
+    bw.wkts++;
+    outBat.how = type==="bowled" ? "b " + cur.bowler
+      : type==="caught" ? "c — b " + cur.bowler
+      : type==="lbw" ? "lbw b " + cur.bowler
+      : type==="stumped" ? "st — b " + cur.bowler
+      : type==="hit wicket" ? "hit wicket b " + cur.bowler : type;
+  } else {
+    outBat.how = "run out";
+    if (whoOut==="striker") outBat.b += 1;
+    cur.batCard[cur.striker].r += runsCompleted;
+  }
+  outBat.out = true;
+  bw.balls++; bw.runs += (type==="run out" ? runsCompleted : 0);
+  cur.legalBalls++; cur.wkts++;
+  cur.thisOver.push({label:"W", cls:"w"});
+  // strike after completed runs
+  if (runsCompleted % 2 === 1) swapStrike(cur);
+  if (cur.legalBalls % 6 === 0) { cur.lastBowler = cur.bowler; swapStrike(cur); }
+  var f = fixtureById(S.match.fixtureId);
+  if (inningsOver(cur, f) || matchTargetReached(cur)){ afterBall(); return; }
+  // new batsman needed unless the over also ended — batsman first, then bowler at over end handled in picker flow
+  S.match.pendingBatsmanFor = outName;
+  markSaved();
+  showPicker("batsman");
+  renderMatch();
+}
+
+/* ---- Pickers (new batsman / new bowler) ---- */
+var pickerMode = null;
+function showPicker(mode){
+  pickerMode = mode;
+  S.match.phase = "pick";
+  document.getElementById("padArea").classList.add("hidden");
+  var panel = document.getElementById("pickerPanel"); panel.classList.remove("hidden");
+  var title = document.getElementById("pickerTitle"), list = document.getElementById("pickerList");
+  list.innerHTML = "";
+  var cur = S.match.cur;
+  if (mode === "batsman"){
+    title.textContent = "New batsman — who comes in?";
+    var batTeam = teamById(cur.batId);
+    playersOf(batTeam).forEach(function(n){
+      var c = cur.batCard[n];
+      var used = (n===cur.striker || n===cur.nonStriker || (c && c.out) || (c && (c.b>0 || c.r>0)));
+      // a player counts as "already batted" if out, at crease, or has faced/scored
+      var batted = c && c.out;
+      var atCrease = (n===cur.striker || n===cur.nonStriker);
+      var b = document.createElement("button");
+      b.textContent = n + (batted ? " (out)" : atCrease ? " (at crease)" : "");
+      b.disabled = atCrease || batted;
+      b.addEventListener("click", function(){
+        if (S.match.pendingBatsmanFor === cur.striker || !cur.batCard[cur.striker]) { /* replaced striker slot */ }
+        // put new batsman in the out player's slot
+        if (S.match.outSlot === "nonstriker") cur.nonStriker = n; else cur.striker = n;
+        S.match.pendingBatsmanFor = null;
+        panel.classList.add("hidden");
+        document.getElementById("padArea").classList.remove("hidden");
+        if (cur.legalBalls % 6 === 0 && cur.legalBalls > 0){ S.match.phase="pick"; showPicker("bowler"); }
+        else S.match.phase = "play";
+        markSaved(); renderMatch();
+      });
+      list.appendChild(b);
+    });
+  } else {
+    title.textContent = "New bowler — who bowls the next over?";
+    var bowlTeam = teamById(cur.bowlId);
+    playersOf(bowlTeam).forEach(function(n){
+      var b = document.createElement("button");
+      var e = cur.bowlCard[n];
+      b.textContent = n + (e ? "  ·  " + oversStr(e.balls) + " ov, " + e.runs + "/" + e.wkts : "");
+      b.disabled = (n === cur.lastBowler);
+      if (n === cur.lastBowler) b.textContent += " (bowled last over)";
+      b.addEventListener("click", function(){
+        cur.bowler = n; bowlEntry(cur, n);
+        panel.classList.add("hidden");
+        document.getElementById("padArea").classList.remove("hidden");
+        S.match.phase = "play";
+        markSaved(); renderMatch();
+      });
+      list.appendChild(b);
+    });
+  }
+}
+
+/* ================= Match rendering ================= */
+function fillTeamSelect(sel, selectedId){
+  sel.innerHTML = "";
+  S.teams.forEach(function(t){ var o=document.createElement("option"); o.value=t.id; o.textContent=t.name; sel.appendChild(o); });
+  if (selectedId) sel.value = selectedId;
+}
+function fillPlayerSelect(sel, team, exclude){
+  var prev = sel.value;
+  sel.innerHTML = "";
+  var ph = document.createElement("option"); ph.value = ""; ph.textContent = "— player select karein —"; sel.appendChild(ph);
+  playersOf(team).forEach(function(n){ if (n!==exclude){ var o=document.createElement("option"); o.value=n; o.textContent=n; sel.appendChild(o); } });
+  if (prev){ for (var i=0;i<sel.options.length;i++) if (sel.options[i].value===prev){ sel.value = prev; break; } }
+}
+
+function renderMatch(){
+  var M = S.match;
+  var has = !!M;
+  document.getElementById("noMatch").classList.toggle("hidden", has);
+  document.getElementById("matchArea").classList.toggle("hidden", !has);
+  if (!has) return;
+  var f = fixtureById(M.fixtureId); if (!f) return;
+  var A = teamById(f.aId), B = teamById(f.bId);
+
+  /* Toss card */
+  var tossCard = document.getElementById("tossCard");
+  tossCard.classList.toggle("hidden", M.phase !== "toss");
+  if (M.phase === "toss"){
+    document.getElementById("tossTitle").textContent = "Toss — " + A.name + " vs " + B.name;
+    document.getElementById("tossVersus").textContent = f.overs + " overs" + (f.venue ? " · " + f.venue : "") + ". Flip the coin here, or just enter who won the toss.";
+    fillTeamSelect(document.getElementById("tossWinner"), M.tossWinnerId || f.aId);
+    document.getElementById("skipTossABtn").textContent = A.name + " pehle batting kare →";
+    document.getElementById("skipTossBBtn").textContent = B.name + " pehle batting kare →";
+  }
+
+  /* Openers card */
+  var opCard = document.getElementById("openersCard");
+  opCard.classList.toggle("hidden", M.phase !== "openers");
+  if (M.phase === "openers"){
+    var batIdNow = M.inningsNum===1 ? M.batFirstId : (M.innings[0].batId===f.aId ? f.bId : f.aId);
+    var batTeam = teamById(batIdNow), bowlTeam = teamById(batIdNow === f.aId ? f.bId : f.aId);
+    document.getElementById("openersHint").textContent =
+      (M.inningsNum===2 ? "Second innings — target " + M.target + ". " : "") +
+      batTeam.name + " batting · " + bowlTeam.name + " bowling. Players Teams tab se aate hain — ya neeche se yahin add kar dein.";
+    var prevS = document.getElementById("strikerSel").value, prevNS = document.getElementById("nonStrikerSel").value, prevB = document.getElementById("bowlerSel").value;
+    fillPlayerSelect(document.getElementById("strikerSel"), batTeam);
+    fillPlayerSelect(document.getElementById("nonStrikerSel"), batTeam);
+    fillPlayerSelect(document.getElementById("bowlerSel"), bowlTeam);
+    if (prevS) document.getElementById("strikerSel").value = prevS;
+    if (prevNS) document.getElementById("nonStrikerSel").value = prevNS;
+    if (prevB) document.getElementById("bowlerSel").value = prevB;
+    /* Dead-end guard: explain exactly which squad is short and offer quick-add */
+    var batPlayers = playersOf(batTeam), bowlPlayers = playersOf(bowlTeam);
+    var missing = [];
+    if (batPlayers.length < 2) missing.push("<b>" + esc(batTeam.name) + "</b> (batting) mein sirf " + batPlayers.length + " player hai — kam az kam 2 openers chahiyein.");
+    if (bowlPlayers.length < 1) missing.push("<b>" + esc(bowlTeam.name) + "</b> (bowling) mein ek bhi player nahi — kam az kam 1 bowler chahiye.");
+    var warn = document.getElementById("openersWarn");
+    if (missing.length){
+      warn.innerHTML = "⚠ Players missing hain, is liye dropdown khaali hain aur innings start nahi ho sakti:<br>" + missing.join("<br>") + "<br>Neeche naam likh kar player add karein — ya “Teams tab” button se poori squad wahan likhein.";
+      warn.classList.remove("hidden");
+    } else warn.classList.add("hidden");
+    var qaB = document.getElementById("quickAddBat");
+    qaB.classList.toggle("hidden", batPlayers.length >= 2);
+    document.getElementById("quickAddBatLabel").textContent = batTeam.name + " (batting) mein player add karein — abhi " + batPlayers.length + " hain";
+    var qaW = document.getElementById("quickAddBowl");
+    qaW.classList.toggle("hidden", bowlPlayers.length >= 1);
+    document.getElementById("quickAddBowlLabel").textContent = bowlTeam.name + " (bowling) mein player add karein — abhi " + bowlPlayers.length + " hain";
+    document.getElementById("startInningsBtn").disabled = missing.length > 0;
+  }
+
+  /* Play area */
+  var play = document.getElementById("playArea");
+  var inPlay = ["play","pick"].indexOf(M.phase) >= 0;
+  play.classList.toggle("hidden", !inPlay);
+  if (inPlay && M.cur){
+    var cur = M.cur, batTeam2 = teamById(cur.batId);
+    document.getElementById("sbBatTeam").textContent = batTeam2.name + (M.inningsNum===2 ? " · Innings 2" : " · Innings 1");
+    document.getElementById("sbScore").textContent = cur.runs + "/" + cur.wkts;
+    document.getElementById("sbOvers").textContent = "(" + oversStr(cur.legalBalls) + " / " + f.overs + " ov)";
+    var crr = cur.legalBalls ? (cur.runs / (cur.legalBalls/6)) : 0;
+    document.getElementById("sbCRR").textContent = crr.toFixed(2);
+    var tm = document.getElementById("sbTargetMeta"), tb = document.getElementById("sbTargetBar");
+    if (M.target != null && M.inningsNum===2){
+      var need = M.target - cur.runs, ballsLeft = f.overs*6 - cur.legalBalls;
+      tm.innerHTML = "Need <b>" + need + "</b> off <b>" + ballsLeft + "</b> balls";
+      tb.classList.remove("hidden");
+      tb.textContent = "Target: " + M.target + " — " + teamById(M.innings[0].batId).name + " scored " + M.innings[0].runs + "/" + M.innings[0].wkts;
+    } else { tm.textContent = ""; tb.classList.add("hidden"); }
+    document.getElementById("sbBatMeta").textContent = cur.bowler ? "Bowling: " + cur.bowler : "";
+
+    var bb = document.getElementById("curBatBody"); bb.innerHTML = "";
+    [cur.striker, cur.nonStriker].forEach(function(n, i){
+      if (!n) return; var c = cur.batCard[n]; if (!c) return;
+      var sr = c.b ? (c.r/c.b*100).toFixed(1) : "0.0";
+      bb.innerHTML += '<tr class="'+(i===0?"striker":"")+'"><td>'+esc(n)+'</td><td class="n">'+c.r+'</td><td class="n">'+c.b+'</td><td class="n">'+c.fours+'</td><td class="n">'+c.sixes+'</td><td class="n">'+sr+'</td></tr>';
+    });
+    var bw = document.getElementById("curBowlBody"); bw.innerHTML = "";
+    if (cur.bowler){
+      var e = bowlEntry(cur, cur.bowler);
+      var econ = e.balls ? (e.runs/(e.balls/6)).toFixed(2) : "0.00";
+      bw.innerHTML = '<tr><td>'+esc(cur.bowler)+'</td><td class="n">'+oversStr(e.balls)+'</td><td class="n">'+e.runs+'</td><td class="n">'+e.wkts+'</td><td class="n">'+econ+'</td></tr>';
+    }
+    var to = document.getElementById("thisOver"); to.innerHTML = "";
+    if (!cur.thisOver.length) to.innerHTML = '<span class="hint" style="margin:0">New over — no balls yet.</span>';
+    cur.thisOver.forEach(function(b){
+      var s = document.createElement("span"); s.className = "ballchip " + b.cls; s.textContent = b.label; to.appendChild(s);
+    });
+  }
+
+  /* Break / result card */
+  var brk = document.getElementById("breakCard");
+  brk.classList.toggle("hidden", ["break","done"].indexOf(M.phase) < 0);
+  if (M.phase === "break"){
+    var inn1 = M.innings[0], t1 = teamById(inn1.batId);
+    document.getElementById("breakKicker").textContent = "Innings break";
+    document.getElementById("breakTitle").textContent = t1.name + " " + inn1.runs + "/" + inn1.wkts;
+    document.getElementById("breakDetail").textContent = teamById(inn1.bowlId).name + " need " + M.target + " runs to win.";
+    document.getElementById("breakBtn").textContent = "Start second innings";
+  } else if (M.phase === "done"){
+    document.getElementById("breakKicker").textContent = "Match result";
+    document.getElementById("breakTitle").textContent = M.resultText;
+    document.getElementById("breakDetail").textContent = A.name + " vs " + B.name + " · Nikiana Super League";
+    document.getElementById("breakBtn").textContent = "Back to schedule";
+  }
+
+  /* Scorecard */
+  var sc = document.getElementById("scorecardCard");
+  var allInn = M.innings.slice();
+  if (M.cur && M.cur.started && ["play","pick"].indexOf(M.phase)>=0) allInn.push({batId:M.cur.batId, bowlId:M.cur.bowlId, runs:M.cur.runs, wkts:M.cur.wkts, legalBalls:M.cur.legalBalls, batCard:M.cur.batCard, bowlCard:M.cur.bowlCard, live:true});
+  sc.classList.toggle("hidden", allInn.length===0);
+  if (allInn.length){
+    var html = "";
+    allInn.forEach(function(inn, ix){
+      var bt = teamById(inn.batId);
+      html += "<h3>" + esc(bt.name) + " — " + inn.runs + "/" + inn.wkts + " (" + oversStr(inn.legalBalls) + " ov)" + (inn.live?" · live":"") + "</h3>";
+      html += '<table><thead><tr><th>Batsman</th><th>How out</th><th class="n">R</th><th class="n">B</th><th class="n">4s</th><th class="n">6s</th></tr></thead><tbody>';
+      playersOf(bt).forEach(function(n){
+        var c = inn.batCard[n]; if (!c) return;
+        var batted = c.out || c.b>0 || c.r>0 || (inn.notOut && inn.notOut.indexOf(n) >= 0) || (M.cur && (n===M.cur.striker || n===M.cur.nonStriker));
+        html += "<tr><td>"+esc(n)+"</td><td>"+(c.out?esc(c.how):(batted?"not out":"did not bat"))+'</td><td class="n">'+c.r+'</td><td class="n">'+c.b+'</td><td class="n">'+c.fours+'</td><td class="n">'+c.sixes+"</td></tr>";
+      });
+      html += "</tbody></table>";
+      html += '<table style="margin-top:8px"><thead><tr><th>Bowler</th><th class="n">O</th><th class="n">R</th><th class="n">W</th><th class="n">Econ</th></tr></thead><tbody>';
+      Object.keys(inn.bowlCard).forEach(function(n){
+        var e = inn.bowlCard[n]; if (!e.balls && !e.runs) return;
+        var econ = e.balls ? (e.runs/(e.balls/6)).toFixed(2) : "0.00";
+        html += "<tr><td>"+esc(n)+'</td><td class="n">'+oversStr(e.balls)+'</td><td class="n">'+e.runs+'</td><td class="n">'+e.wkts+'</td><td class="n">'+econ+"</td></tr>";
+      });
+      html += "</tbody></table>";
+    });
+    document.getElementById("scorecardBody").innerHTML = html;
+  }
+}
+
+/* ================= Toss & innings start ================= */
+document.getElementById("flipBtn").addEventListener("click", function(){
+  var coin = document.getElementById("coinFace");
+  var f = fixtureById(S.match.fixtureId);
+  var caller = teamById(f.aId); // home team calls
+  var isHeads = Math.random() < 0.5;
+  coin.classList.remove("flip"); void coin.offsetWidth; coin.classList.add("flip");
+  setTimeout(function(){
+    coin.textContent = isHeads ? "HEADS" : "TAILS";
+    var winner = isHeads ? caller : teamById(f.bId);
+    S.match.tossWinnerId = winner.id;
+    document.getElementById("tossWinner").value = winner.id;
+    document.getElementById("flipResult").textContent = (isHeads?"Heads":"Tails") + " — " + winner.name + " win the toss. Now pick bat or bowl below and confirm.";
+  }, 920);
+});
+document.getElementById("confirmTossBtn").addEventListener("click", function(){
+  var M = S.match, f = fixtureById(M.fixtureId);
+  var winnerId = document.getElementById("tossWinner").value;
+  var choice = document.getElementById("tossChoice").value;
+  M.tossWinnerId = winnerId;
+  M.batFirstId = choice==="bat" ? winnerId : (winnerId===f.aId ? f.bId : f.aId);
+  M.inningsNum = 1;
+  M.phase = "openers";
+  markSaved(); renderMatch();
+});
+/* Skip the toss entirely — pick who bats first, go straight to openers */
+function skipToss(batFirstId){
+  var M = S.match; if (!M) return;
+  M.tossWinnerId = null;
+  M.batFirstId = batFirstId;
+  M.inningsNum = 1;
+  M.phase = "openers";
+  markSaved(); renderMatch();
+}
+document.getElementById("skipTossABtn").addEventListener("click", function(){
+  var f = fixtureById(S.match.fixtureId); skipToss(f.aId);
+});
+document.getElementById("skipTossBBtn").addEventListener("click", function(){
+  var f = fixtureById(S.match.fixtureId); skipToss(f.bId);
+});
+document.getElementById("gotoTeamsBtn").addEventListener("click", function(){ show("teams"); });
+/* Quick-add a player to a squad without leaving the match screen */
+function quickAddPlayer(team, name){
+  name = (name || "").trim();
+  if (!name || !team) return false;
+  var named = team.players.filter(function(p){ return p.trim(); });
+  if (named.length >= MAX_PLAYERS) return false;
+  var emptyIdx = team.players.indexOf("");
+  if (emptyIdx >= 0){ team.players[emptyIdx] = name; queuePlayerUpsert(team, emptyIdx); }
+  else { team.players.push(name); if (team.playerIds) team.playerIds.push(null); queuePlayerUpsert(team, team.players.length - 1); }
+  markSaved();
+  return true;
+}
+document.getElementById("quickBatBtn").addEventListener("click", function(){
+  var M = S.match, f = fixtureById(M.fixtureId);
+  var batId = M.inningsNum===1 ? M.batFirstId : (M.innings[0].batId===f.aId ? f.bId : f.aId);
+  var inp = document.getElementById("quickBatName");
+  if (quickAddPlayer(teamById(batId), inp.value)){ inp.value = ""; renderTeams(); renderMatch(); }
+});
+document.getElementById("quickBowlBtn").addEventListener("click", function(){
+  var M = S.match, f = fixtureById(M.fixtureId);
+  var batId = M.inningsNum===1 ? M.batFirstId : (M.innings[0].batId===f.aId ? f.bId : f.aId);
+  var bowlId = batId===f.aId ? f.bId : f.aId;
+  var inp = document.getElementById("quickBowlName");
+  if (quickAddPlayer(teamById(bowlId), inp.value)){ inp.value = ""; renderTeams(); renderMatch(); }
+});
+document.getElementById("startInningsBtn").addEventListener("click", function(){
+  var M = S.match, f = fixtureById(M.fixtureId);
+  var err = document.getElementById("openersErr");
+  var batId = M.inningsNum===1 ? M.batFirstId : (M.innings[0].batId===f.aId ? f.bId : f.aId);
+  var bowlId = batId===f.aId ? f.bId : f.aId;
+  var sVal = document.getElementById("strikerSel").value;
+  var nsVal = document.getElementById("nonStrikerSel").value;
+  var bVal = document.getElementById("bowlerSel").value;
+  if (!sVal){ err.textContent = "Striker select karein — agar dropdown khaali hai to pehle batting team mein players ke naam add karein (neeche quick-add hai)."; return; }
+  if (!nsVal){ err.textContent = "Non-striker select karein — batting team mein kam az kam 2 players chahiyein."; return; }
+  if (sVal === nsVal){ err.textContent = "Striker aur Non-striker ek hi player nahi ho sakta — do alag players select karein."; return; }
+  if (!bVal){ err.textContent = "Opening bowler select karein — agar dropdown khaali hai to pehle bowling team mein player add karein."; return; }
+  err.textContent = "";
+  var cur = newInnings(batId, bowlId);
+  cur.striker = sVal;
+  cur.nonStriker = nsVal;
+  cur.bowler = bVal;
+  bowlEntry(cur, cur.bowler);
+  cur.started = true;
+  M.cur = cur;
+  M.phase = "play";
+  markSaved(); renderMatch();
+});
+document.getElementById("breakBtn").addEventListener("click", function(){
+  var M = S.match;
+  if (M.phase === "break"){
+    M.inningsNum = 2; M.cur = null; M.phase = "openers"; markSaved(); renderMatch();
+  } else if (M.phase === "done"){
+    show("schedule");
+  }
+});
+
+/* ================= Scoring pad wiring ================= */
+document.querySelectorAll("[data-runs]").forEach(function(b){
+  b.addEventListener("click", function(){ ballBat(+b.getAttribute("data-runs")); });
+});
+document.getElementById("wideBtn").addEventListener("click", ballWide);
+document.getElementById("nbBtn").addEventListener("click", ballNoBall);
+document.getElementById("undoBtn").addEventListener("click", function(){
+  var M = S.match; if (!M || !M.cur) return;
+  if (M.phase==="pick"){ // cancel picker back to play only if it was an over-end picker with no wicket pending
+    if (pickerMode==="bowler"){ document.getElementById("pickerPanel").classList.add("hidden"); document.getElementById("padArea").classList.remove("hidden"); M.phase="play"; }
+    renderMatch(); return;
+  }
+  if (restore(M.cur)){
+    document.getElementById("pickerPanel").classList.add("hidden");
+    document.getElementById("padArea").classList.remove("hidden");
+    M.phase = "play"; markSaved();
+  }
+  renderMatch();
+});
+var pendingExtra = null;
+function showExtra(kind){
+  pendingExtra = kind;
+  document.getElementById("extraRunsLabel").textContent = (kind==="bye" ? "Byes" : "Leg byes") + " — how many runs?";
+  document.getElementById("extraRunsBox").classList.remove("hidden");
+}
+function hideExtra(){ pendingExtra = null; document.getElementById("extraRunsBox").classList.add("hidden"); }
+document.getElementById("byeBtn").addEventListener("click", function(){ showExtra("bye"); });
+document.getElementById("lbBtn").addEventListener("click", function(){ showExtra("legbye"); });
+document.querySelectorAll("[data-extra]").forEach(function(b){
+  b.addEventListener("click", function(){ if (pendingExtra) ballExtra(pendingExtra, +b.getAttribute("data-extra")); });
+});
+function hideWicket(){ document.getElementById("wicketPanel").classList.add("hidden"); }
+document.getElementById("wktBtn").addEventListener("click", function(){
+  hideExtra();
+  document.getElementById("wicketPanel").classList.remove("hidden");
+});
+document.getElementById("cancelWktBtn").addEventListener("click", hideWicket);
+document.getElementById("confirmWktBtn").addEventListener("click", function(){
+  var M = S.match; if (!M || !M.cur) return;
+  var type = document.getElementById("wktType").value;
+  var who = document.getElementById("wktWho").value;
+  var runs = +document.getElementById("wktRuns").value;
+  M.outSlot = who;
+  hideWicket();
+  ballWicket(type, who, runs);
+});
+
+/* ================= Realtime: changes by anyone appear live ================= */
+var remotePending = false, remoteTimer = null;
+function scheduleRemoteRefresh(){
+  clearTimeout(remoteTimer);
+  remoteTimer = setTimeout(applyRemote, 700);
+}
+function applyRemote(){
+  var ae = document.activeElement;
+  if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA")){ remotePending = true; return; }
+  Store.loadState().then(function(st){
+    if (!st) return;
+    S.teams = st.teams || []; S.fixtures = st.fixtures || [];
+    S.teams.forEach(function(t){
+      t.players = (t.players || []).slice(0, MAX_PLAYERS);
+      if (!t.playerIds) t.playerIds = t.players.map(function(){ return null; });
+    });
+    if (st.match){ S.match = st.match; S.activeFixtureId = st.activeFixtureId; }
+    document.getElementById("liveDot").classList.toggle("hidden", !(S.match && S.match.phase !== "done"));
+    renderTeams();
+    if (S.view === "schedule") renderSchedule();
+    if (S.view === "match") renderMatch();
+  });
+}
+document.addEventListener("focusout", function(){ if (remotePending){ remotePending = false; scheduleRemoteRefresh(); } });
+
+/* ================= Init (all data loads through Store) ================= */
+(async function init(){
+  var saved = null;
+  try { saved = await Store.loadState(); } catch(e){}
+  if (saved){
+    S.teams = (saved.teams || []).map(function(t){
+      t.players = (t.players || []).slice(0, MAX_PLAYERS); /* enforce the 11-player cap on load too */
+      if (t.playerIds) t.playerIds = t.playerIds.slice(0, MAX_PLAYERS);
+      else t.playerIds = t.players.map(function(){ return null; });
+      return t;
+    });
+    S.fixtures = saved.fixtures || [];
+    S.match = saved.match || null;
+    S.activeFixtureId = saved.activeFixtureId || null;
+    S.idSeq = saved.idSeq || 1;
+    if (S.match){
+      if (S.match.phase === "pick") S.match.phase = "play"; /* picker state is not restored; resume scoring */
+      if (S.match.phase !== "done") document.getElementById("liveDot").classList.remove("hidden");
+    }
+    if (S.teams.length || S.fixtures.length) saveEl.innerHTML = "All changes <b>saved automatically</b> ✓";
+  }
+  renderTeams();
+  renderSchedule();
+  Store.subscribe(scheduleRemoteRefresh);
+})();
+</script>
+</body>
+</html>
